@@ -1,0 +1,49 @@
+{% extends "base.html" %} {% block title %} Usuários {% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mt-4 mb-4">
+    <h2>Usuários</h2>
+    <a href="{{ url_for('views.admin') }}" class="btn btn-secondary">Voltar aos Chamados</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover">
+        <thead class="thead-dark">
+            <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Perfil</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.first_name }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+                    {% if u.admin %}
+                        <span class="badge badge-warning">Admin</span>
+                    {% else %}
+                        <span class="badge badge-secondary">Usuário</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if u.id != current_user.id %}
+                    <form method="POST" action="{{ url_for('views.toggle_admin', user_id=u.id) }}">
+                        {% if u.admin %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Rebaixar de Admin</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-sm btn-outline-success">Promover para Admin</button>
+                        {% endif %}
+                    </form>
+                    {% else %}
+                        <span class="text-muted">Sua conta</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

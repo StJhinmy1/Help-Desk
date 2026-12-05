@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %} Chamado #{{ ticket.id }} {% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+
+    <div class="mb-3">
+        <div class="form-control py-3 d-flex flex-column flex-md-row justify-content-between align-items-center" style="height: auto;">
+            <div>
+                <h4 class="mb-1 text-warning">Chamado #{{ ticket.id }} — {{ ticket.problem }}</h4>
+                <small class="text-white-50">
+                    Setor: <strong class="text-white">{{ ticket.department }}</strong> •
+                    Aberto em {{ ticket.date.strftime('%d/%m/%Y %H:%M') if ticket.date else '—' }}
+                </small>
+            </div>
+
+            <div class="mt-2 mt-md-0">
+                {% if ticket.status == "Aberto" %}
+                    <span class="badge badge-danger px-3 py-2">{{ ticket.status }}</span>
+                {% elif ticket.status == "Em Andamento" %}
+                    <span class="badge badge-warning px-3 py-2">{{ ticket.status }}</span>
+                {% else %}
+                    <span class="badge badge-success px-3 py-2">{{ ticket.status }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="form-control py-3" style="height: auto;">
+            <small class="d-block text-white-50 mb-2">Descrição do problema</small>
+            <div style="white-space: pre-wrap; overflow-wrap: break-word;">{{ (ticket.data or '') | trim }}</div>
+        </div>
+    </div>
+
+    {% if ticket.attachment %}
+    <div class="mb-3">
+        <div class="form-control py-3" style="height: auto;">
+            <small class="d-block text-white-50 mb-2">Anexo enviado</small>
+            <a href="{{ url_for('static', filename='uploads/' + ticket.attachment) }}" target="_blank">
+                <img
+                    src="{{ url_for('static', filename='uploads/' + ticket.attachment) }}"
+                    alt="Imagem anexada ao chamado"
+                    class="img-fluid rounded"
+                    style="max-height: 250px; border: 1px solid rgba(255, 255, 255, 0.2);"
+                >
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="mb-4">
+        <div class="form-control py-3" style="height: auto;">
+            <small class="d-block text-white-50 mb-3">Histórico de Atendimento</small>
+
+            {% if ticket.responses %}
+                {% for resp in ticket.responses %}
+                <div class="p-3 rounded mb-3" style="background-color: rgba(23, 162, 184, 0.12); border-left: 4px solid #17a2b8;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="text-info">{{ resp.author.first_name if resp.author else 'Suporte' }}</strong>
+                        <small class="text-white-50">
+                            {{ resp.date.strftime('%d/%m/%Y %H:%M') if resp.date else '' }}
+                        </small>
+                    </div>
+                    <div style="white-space: pre-wrap; overflow-wrap: break-word;">{{ resp.message }}</div>
+                </div>
+                {% endfor %}
+            {% elif ticket.response %}
+                <div class="p-3 rounded" style="background-color: rgba(23, 162, 184, 0.12); border-left: 4px solid #17a2b8;">
+                    <strong class="text-info d-block mb-1">{{ ticket.handled_by or 'Suporte' }}</strong>
+                    <div style="white-space: pre-wrap; overflow-wrap: break-word;">{{ ticket.response }}</div>
+                </div>
+            {% else %}
+                <span class="text-white-50">Nenhuma resposta registrada até o momento.</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div>
+        <a href="{{ url_for('views.my_tickets') }}" class="btn btn-outline-light">
+            Voltar para Meus Chamados
+        </a>
+    </div>
+
+</div>
+{% endblock %}

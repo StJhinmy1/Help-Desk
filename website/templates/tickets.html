@@ -1,0 +1,60 @@
+{% extends "base.html" %} {% block title %} Chamados {% endblock %}
+
+{% block content %}
+<h1 align="center" class="mt-4 mb-4 text-warning">Painel de Chamados</h1>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover">
+        <thead class="thead-dark">
+            <tr>
+                <th>Solicitante / Setor</th>
+                <th>Data / Hora</th>
+                <th>Problema / Descrição</th>
+                <th>Status Atual</th>
+                <th>Atendido por</th>
+                <th>Ação do Admin</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>
+                    <strong>{{ ticket.author.first_name if ticket.author else 'Desconhecido' }}</strong><br>
+                    <small class="text-muted">{{ ticket.department }}</small>
+                </td>
+                <td>
+                    {{ ticket.date.strftime('%d/%m/%Y %H:%M') }}
+                </td>
+                <td>
+                    <strong>{{ ticket.problem }}</strong>
+                    <div class="text-truncate" style="max-width: 320px;">
+                        {{ ticket.data }}
+                    </div>
+                </td>
+                <td>
+                    {% if ticket.status == "Aberto" %}
+                        <span class="badge badge-danger">{{ ticket.status }}</span>
+                    {% elif ticket.status == "Em Andamento" %}
+                        <span class="badge badge-warning">{{ ticket.status }}</span>
+                    {% else %}
+                        <span class="badge badge-success">{{ ticket.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {{ ticket.handled_by }}
+                </td>
+                <td style="min-width: 260px;">
+                    <div class="form-group mb-2">
+                        <a href="{{ url_for('views.answer_ticket', ticket_id=ticket.id) }}" class="btn btn-sm btn-primary btn-block">Responder Chamado</a>
+                    </div>
+                </td>    
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center">Nenhum chamado registrado ainda.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

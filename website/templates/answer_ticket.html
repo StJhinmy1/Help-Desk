@@ -1,0 +1,123 @@
+{% extends "base.html" %} {% block title %} Responder Chamado {% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+  <form method="POST" action="{{ url_for('views.answer_ticket', ticket_id=ticket.id) }}">
+
+    <div class="mb-3" style="position: relative; z-index: 1050;">
+      <div class="form-control py-3 d-flex flex-column flex-md-row justify-content-between align-items-center" style="height: auto;">
+        <h4 class="mb-2 mb-md-0">Chamado #{{ ticket.id }}</h4>
+
+        <div class="d-flex align-items-center">
+          <label for="problem" class="mb-0 mr-2 text-white-50">Tópico:</label>
+          <select name="problem" id="problem" class="form-control" style="width: auto; min-width: 240px;">
+            <option value="Hardware" {% if ticket.problem == "Hardware" %}selected{% endif %}>Hardware (Computador, Monitor, Teclado)</option>
+            <option value="Software" {% if ticket.problem == "Software" %}selected{% endif %}>Software / Sistemas</option>
+            <option value="Rede" {% if ticket.problem == "Rede" %}selected{% endif %}>Rede / Internet</option>
+            <option value="Acesso" {% if ticket.problem == "Acesso" %}selected{% endif %}>Acesso / Senhas</option>
+            <option value="Telefone" {% if ticket.problem == "Telefone" %}selected{% endif %}>Telefone não funciona</option>
+            <option value="Outros" {% if ticket.problem == "Outros" %}selected{% endif %}>Outros</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-4 d-flex flex-column justify-content-between mb-3 mb-md-0">
+        <div class="form-control mb-2" style="height: auto;">
+          <small class="d-block text-white-50">Setor</small>
+          <strong>{{ ticket.department }}</strong>
+        </div>
+
+        <div class="form-control mb-2" style="height: auto;">
+          <small class="d-block text-white-50">Usuário</small>
+          <strong>{{ ticket.author.first_name }}</strong>
+        </div>
+
+        <div class="form-control" style="height: auto;">
+          <small class="d-block text-white-50">Data / Hora</small>
+          <strong>
+            {% if ticket.date %}
+              {{ ticket.date.strftime('%d/%m/%Y %H:%M') if ticket.date.strftime is defined else ticket.date }}
+            {% else %}
+              —
+            {% endif %}
+          </strong>
+        </div>
+      </div>
+
+      <div class="col-md-8 d-flex">
+        <div class="form-control w-100 d-flex flex-column" style="height: auto; min-height: 190px;">
+          <small class="d-block text-white-50 mb-2">Descrição do problema</small>
+          <div style="white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word;">{{ (ticket.data or '') | trim }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <div class="form-control py-3" style="height: auto;">
+        <small class="d-block text-white-50 mb-2">Anexos</small>
+        {% if ticket.attachment %}
+          <a href="{{ url_for('static', filename='uploads/' + ticket.attachment) }}" target="_blank">
+            <img
+              src="{{ url_for('static', filename='uploads/' + ticket.attachment) }}"
+              alt="Imagem anexada ao chamado"
+              class="img-fluid rounded"
+              style="max-height: 250px; border: 1px solid rgba(255, 255, 255, 0.2);"
+            >
+          </a>
+        {% else %}
+          <span class="text-white-50">Nenhum anexo enviado neste chamado.</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <div class="form-control py-3 mb-3" style="height: auto;">
+        <small class="d-block text-white-50 mb-2">Histórico de Respostas</small>
+        {% if ticket.responses %}
+          {% for resp in ticket.responses %}
+          <div class="p-2 rounded mb-2" style="background-color: rgba(255, 255, 255, 0.06); border-left: 3px solid #17a2b8;">
+            <div class="d-flex justify-content-between">
+              <strong class="text-info">{{ resp.author.first_name if resp.author else 'Admin' }}</strong>
+              <small class="text-white-50">{{ resp.date.strftime('%d/%m/%Y %H:%M') if resp.date else '' }}</small>
+            </div>
+            <div style="white-space: pre-wrap;">{{ resp.message }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <span class="text-white-50">Nenhuma resposta enviada.</span>
+        {% endif %}
+      </div>
+
+      <label for="response"><strong>Nova Respostas</strong></label>
+      <textarea
+        id="response"
+        name="response"
+        row="4"
+        class="form-control"
+        placeholder="Digite aqui uma resposta ao chamado">
+      </textarea>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <a href="{{ url_for('views.admin') }}" class="btn btn-outline-light">
+        Voltar
+      </a>
+
+      <div class="d-flex align-items-center">
+        <select name="status" class="form-control mr-2" style="width: 180px;">
+          <option value="Aberto" {% if ticket.status == "Aberto" %}selected{% endif %}>Aberto</option>
+          <option value="Em Andamento" {% if ticket.status == "Em Andamento" %}selected{% endif %}>Em Andamento</option> 
+          <option value="Concluído" {% if ticket.status == "Concluído" %}selected{% endif %}>Concluído</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">
+          Enviar Resposta
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %} {%block title%} Abrir Chamado {% endblock%}
+
+{%  block content %}
+<h1 align="center" class="mt-4 text-warning">Abrir Chamado</h1>
+
+<form method="POST" enctype="multipart/form-data" class="text-warning">
+    {% if current_user.admin %}
+    <div class="form-group">
+        <label for="user_id">Solicitante (Abrir em nome de):</label>
+        <select name="user_id" id="user_id" class="form-control" required>
+            {% for u in users %}
+                <option value="{{ u.id }}" {% if u.id == current_user.id %}selected{% endif %}>
+                    {{ u.first_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    {% endif %}
+
+
+    <div class="form-group">
+        <label for="problem">Categoria do Problema:</label>
+        <select name="problem" id="problem" class="form-control" required>
+            <option value="" disabled selected>Selecione uma opção...</option>
+            <option value="Hardware (Computador, Monitor, Teclado)">Hardware (Computador, Monitor, Teclado)</option>
+            <option value="Software / Sistemas">Software / Sistemas</option>
+            <option value="Rede / Internet">Rede / Internet</option>
+            <option value="Acesso / Senhas">Acesso / Senhas</option>
+            <option value="Problemas com Telefone">Problemas com Telefone</option>
+            <option value="Outros">Outros</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="department">Setor:</label>
+        <select name="department" id="department" class="form-control" required>
+            <option value="" disabled selected>Selecione uma opção...</option>
+            <option value="Atendimento">Atendimento</option>
+            <option value="Protocolo">Protocolo</option>
+            <option value="Recepcao">Recepção</option>
+            <option value="DB">DB</option>
+            <option value="Procuradoria">Procuradoria</option>
+            <option value="CPD">CPD</option>
+            <option value="Contabilidade">Contabilidade</option>
+            <option value="RH">RH</option>
+            <option value="Presidencia">Presidencia</option>
+            <option value="Gabinete">Gabinete</option>
+            <option value="Patrimonio">Patrimonio</option>
+            <option value="DAF">DAF</option>
+            <option value="SEMAD">SEMAD</option>
+            <option value="Controladoria">Controladoria</option>
+            <option value="DIF">DIF</option>
+        </select>
+    </div>
+
+
+    <div class="form-group">
+        <label for="ticket">Descrição do Chamado:</label>
+        <textarea name="ticket" id="ticket" class="form-control" rows="4" placeholder="Descreva o problema..." required></textarea>
+    </div>
+
+
+    <div class="form-group">
+        <label for="attachment">Anexar Imagem (opcional):</label>
+        <input
+            type="file"
+            name="attachment"
+            id="attachment"
+            class="form-control"
+            style="height: auto; padding: 8px 12px;"
+            accept="image/png, image/jpeg, image/jpg">
+        <small class="text-white-50">Formatos aceitos: PNG, JPG, JPEG.</small>
+    </div>
+
+    <div align="center">
+        <button type="submit" class="btn btn-primary">Abrir Chamado</button>
+    </div>
+</form>
+{% endblock %}
