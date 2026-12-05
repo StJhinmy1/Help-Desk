@@ -112,11 +112,8 @@ Acesse no navegador: `http://127.0.0.1:5000`
 
 * \[ \] O usuário poderá excluir chamados enviados ou fechá-los caso tenha solucionado o problema sozinho.
 
-* \[ \] Permitir que o usuário responda ao técnico (com um botão de ativar/desativar controlado pelo técnico).\
-  \
-  \
-  \
-  \
+* \[ \] Permitir que o usuário responda ao técnico (com um botão de ativar/desativar controlado pelo técnico).
+
 
 ## Apenas para testes
 
